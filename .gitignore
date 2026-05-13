@@ -1,0 +1,14 @@
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+node_modules/
+dist/
+.cache/
+*.log
+.env
+.env.local
+.vercel

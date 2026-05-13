@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#F5EFE0" />
+<title>Don't Quit — Click the wall, find the diamonds</title>
+<meta name="description" content="A cartoon clicker game. Swing the pickaxe, break through the dirt, find the diamonds. Don't give up before you hit them." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='8' y='34' width='42' height='8' rx='2' fill='%23444' stroke='%23000' stroke-width='2'/><path d='M48 30 Q56 30 60 22 Q56 42 48 42 Q56 42 60 50 Q56 30 48 38 Z' fill='%23888' stroke='%23000' stroke-width='2'/></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-ico" aria-hidden="true">⛏️</span>
+    <span class="brand-name">Don't Quit</span>
+  </div>
+  <div class="hud">
+    <div class="hud-pill">
+      <span class="hud-label">Hits</span>
+      <span class="hud-val" id="hits">0</span>
+    </div>
+    <div class="hud-pill">
+      <span class="hud-label">Diamonds</span>
+      <span class="hud-val" id="diamonds">0</span>
+    </div>
+    <div class="hud-pill best">
+      <span class="hud-label">Best</span>
+      <span class="hud-val" id="best">0</span>
+    </div>
+    <button class="reset-btn" id="reset" title="Reset progress">↻</button>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="game" id="game" role="button" tabindex="0" aria-label="Click to swing the pickaxe">
+
+    <!-- Cave background layers -->
+    <div class="overhang" aria-hidden="true"></div>
+
+    <!-- Diamond wall + dirt cover -->
+    <div class="wall" id="wall">
+      <div class="diamonds" id="diamonds-layer" aria-hidden="true"></div>
+      <div class="purple-gems" id="purple-gems" aria-hidden="true"></div>
+      <svg class="cracks" id="cracks" viewBox="0 0 200 400" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="dirt-face" id="dirt-face"></div>
+    </div>
+
+    <div class="ground" aria-hidden="true"></div>
+
+    <!-- Miner SVG (cartoon, side profile facing right) -->
+    <div class="miner" id="miner" aria-hidden="true">
+      <svg viewBox="0 0 260 320" width="240" height="300" xmlns="http://www.w3.org/2000/svg">
+        <!-- Ground shadow -->
+        <ellipse cx="120" cy="308" rx="70" ry="8" fill="rgba(0,0,0,.18)"/>
+
+        <g class="body-group">
+          <!-- ===== Back leg ===== -->
+          <g>
+            <!-- pants -->
+            <path d="M118 226 Q116 252 124 286 L140 286 Q146 254 138 226 Z"
+                  fill="#3A3A3A" stroke="#2A1A0E" stroke-width="3" stroke-linejoin="round"/>
+            <!-- shoe -->
+            <path d="M118 282 Q108 290 108 298 L148 298 Q150 290 142 282 Z"
+                  fill="#2A1A0E" stroke="#2A1A0E" stroke-width="3" stroke-linejoin="round"/>
+          </g>
+
+          <!-- ===== Front leg (bent, forward) ===== -->
+          <g>
+            <path d="M88 228 Q72 252 70 286 L100 290 Q106 256 108 228 Z"
+                  fill="#3A3A3A" stroke="#2A1A0E" stroke-width="3" stroke-linejoin="round"/>
+            <!-- shoe -->
+            <path d="M68 282 Q56 288 56 298 L106 300 Q108 290 100 282 Z"
+                  fill="#2A1A0E" stroke="#2A1A0E" stroke-width="3" stroke-linejoin="round"/>
+            <!-- knee shadow -->
+            <path d="M82 252 Q88 254 96 252" stroke="#2A1A0E" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".5"/>
+          </g>
+
+          <!-- ===== Torso (white untucked shirt, slightly hunched forward) ===== -->
+          <g>
+            <path d="M78 132
+                     Q72 138 76 158
+                     L72 200
+                     Q70 222 90 230
+                     L142 232
+                     Q156 226 150 200
+                     L148 158
+                     Q152 138 142 134
+                     Q124 128 110 128
+                     Q92 128 78 132 Z"
+                  fill="#F0EBE0" stroke="#2A1A0E" stroke-width="3" stroke-linejoin="round"/>
+            <!-- button line -->
+            <path d="M118 138 L116 222" stroke="#2A1A0E" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/>
+            <!-- buttons -->
+            <circle cx="117" cy="156" r="1.7" fill="#2A1A0E"/>
+            <circle cx="117" cy="178" r="1.7" fill="#2A1A0E"/>
+            <circle cx="117" cy="200" r="1.7" fill="#2A1A0E"/>
+            <!-- collar -->
+            <path d="M100 130 L114 142 L128 130" stroke="#2A1A0E" stroke-width="3" fill="none" stroke-linejoin="round"/>
+            <!-- rumple line on side -->
+            <path d="M138 180 Q142 196 138 214" stroke="#2A1A0E" stroke-width="2" fill="none" stroke-linecap="round" opacity=".35"/>
+          </g>
+
+          <!-- ===== Back arm (gripping pickaxe handle, behind torso) ===== -->
+          <g>
+            <!-- sleeve -->
+            <path d="M86 138 Q70 154 76 188" stroke="#F0EBE0" stroke-width="22" stroke-linecap="round" fill="none"/>
+            <path d="M86 138 Q70 154 76 188" stroke="#2A1A0E" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <!-- hand (grips the handle near the body) -->
+            <circle cx="76" cy="188" r="11" fill="#F4C9A0" stroke="#2A1A0E" stroke-width="3"/>
+          </g>
+
+          <!-- ===== Head ===== -->
+          <g>
+            <!-- neck -->
+            <rect x="106" y="120" width="20" height="14" fill="#d8a87a" stroke="#2A1A0E" stroke-width="3"/>
+            <!-- face (side profile, facing right) -->
+            <path d="M88 88
+                     Q86 60 112 56
+                     Q140 54 146 76
+                     Q150 92 148 104
+                     L150 116
+                     Q146 124 134 124
+                     L114 124
+                     Q92 122 88 108 Z"
+                  fill="#F4C9A0" stroke="#2A1A0E" stroke-width="3" stroke-linejoin="round"/>
+            <!-- nose (prominent, side profile) -->
+            <path d="M148 86 Q156 92 152 100 L146 100"
+                  fill="#F4C9A0" stroke="#2A1A0E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+            <!-- ear -->
+            <path d="M104 96 Q98 102 102 110" stroke="#2A1A0E" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <!-- hair (messy short, dark brown) -->
+            <path d="M86 78
+                     Q80 56 108 50
+                     Q138 48 146 70
+                     Q144 62 138 60
+                     Q128 56 116 58
+                     Q102 56 94 64
+                     Q88 70 86 78 Z"
+                  fill="#6B4423" stroke="#2A1A0E" stroke-width="3" stroke-linejoin="round"/>
+            <!-- hair spikes -->
+            <path d="M96 56 L98 48 L104 54 M114 52 L116 44 L122 52 M132 54 L136 48 L140 56"
+                  stroke="#2A1A0E" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- eye (large cartoon, side view) -->
+            <ellipse cx="130" cy="86" rx="6" ry="7" fill="#fff" stroke="#2A1A0E" stroke-width="3"/>
+            <circle cx="132" cy="88" r="3" fill="#2A1A0E"/>
+            <!-- eyebrow (determined, slight angle) -->
+            <path d="M122 72 L138 70" stroke="#2A1A0E" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- mouth (open, effort) -->
+            <path d="M122 108 Q130 116 138 108 Q132 114 122 108 Z"
+                  fill="#2A1A0E" stroke="#2A1A0E" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- teeth flash -->
+            <rect x="126" y="108" width="8" height="3" fill="#fff"/>
+          </g>
+
+          <!-- ===== Front arm + pickaxe (the swinger) ===== -->
+          <!-- This whole group rotates around the shoulder (148, 134) -->
+          <g class="arm-pivot">
+            <!-- sleeve -->
+            <path d="M148 134 Q174 150 188 174" stroke="#F0EBE0" stroke-width="22" stroke-linecap="round" fill="none"/>
+            <path d="M148 134 Q174 150 188 174" stroke="#2A1A0E" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <!-- forward hand (grips far end of pickaxe handle) -->
+            <circle cx="188" cy="174" r="11" fill="#F4C9A0" stroke="#2A1A0E" stroke-width="3"/>
+
+            <!-- Pickaxe (held roughly horizontally across the body) -->
+            <!-- handle -->
+            <g>
+              <rect x="56" y="170" width="156" height="11" rx="4"
+                    fill="#5A5A5A" stroke="#2A1A0E" stroke-width="3"/>
+              <!-- darker bottom edge -->
+              <rect x="56" y="178" width="156" height="3" fill="#3A3A3A"/>
+              <!-- grip wrap near front hand -->
+              <rect x="178" y="167" width="20" height="17" rx="3"
+                    fill="#3A3A3A" stroke="#2A1A0E" stroke-width="3"/>
+            </g>
+
+            <!-- pickaxe head (crescent / banana with two points) -->
+            <g>
+              <path d="M204 158
+                       Q236 144 248 124
+                       Q244 158 230 178
+                       Q244 178 252 192
+                       Q236 184 218 188
+                       Q210 178 204 174
+                       Z"
+                    fill="#8a8f96" stroke="#2A1A0E" stroke-width="3" stroke-linejoin="round"/>
+              <!-- highlight stripe -->
+              <path d="M214 158 Q230 152 240 138" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+              <!-- shadow on lower spike -->
+              <path d="M222 178 Q232 184 244 188" stroke="#2A1A0E" stroke-width="2" fill="none" stroke-linecap="round" opacity=".4"/>
+              <!-- socket / mount around handle -->
+              <rect x="200" y="166" width="14" height="20" rx="2" fill="#3A3A3A" stroke="#2A1A0E" stroke-width="3"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- FX layer -->
+    <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+
+    <!-- Hint -->
+    <div class="hint" id="hint">Click anywhere to swing →</div>
+  </div>
+
+  <aside class="side">
+    <div class="card">
+      <h2>Don't give up.</h2>
+      <p>The diamonds are <em>right there.</em> Click the wall (or press <kbd>Space</kbd>) to swing your pickaxe. Each hit chips the dirt. Break through and they're yours.</p>
+
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Wall</span>
+          <span id="wall-pct">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="upgrades">
+        <h3>Upgrades</h3>
+        <button class="upgrade" id="up-power" data-cost="3">
+          <span class="up-name">Sharper Pickaxe</span>
+          <span class="up-stat">Lvl <b id="up-power-lvl">0</b> · +1 dmg/swing</span>
+          <span class="up-cost">💎 <b id="up-power-cost">3</b></span>
+        </button>
+        <button class="upgrade" id="up-crit" data-cost="8">
+          <span class="up-name">Lucky Strike</span>
+          <span class="up-stat">Lvl <b id="up-crit-lvl">0</b> · +5% crit chance</span>
+          <span class="up-cost">💎 <b id="up-crit-cost">8</b></span>
+        </button>
+        <button class="upgrade" id="up-auto" data-cost="25">
+          <span class="up-name">Apprentice</span>
+          <span class="up-stat">Lvl <b id="up-auto-lvl">0</b> · auto-hits/sec</span>
+          <span class="up-cost">💎 <b id="up-auto-cost">25</b></span>
+        </button>
+      </div>
+
+      <p class="muted small">Progress saves automatically.</p>
+    </div>
+
+    <!-- $QUIT buyback panel -->
+    <div class="card quit-card">
+      <div class="quit-head">
+        <span class="quit-badge">$QUIT</span>
+        <span class="quit-rate" id="quit-rate">loading…</span>
+      </div>
+      <h3 class="quit-title">Purple = Buyback</h3>
+      <p class="quit-blurb">Hit a <span class="purple-text">purple gem</span> and the dev wallet auto-buys <b>1 SOL</b> worth of $QUIT on Solana.</p>
+      <div class="quit-stats">
+        <div>
+          <span class="qs-label">Buybacks</span>
+          <span class="qs-val" id="buyback-count">0</span>
+        </div>
+        <div>
+          <span class="qs-label">SOL spent</span>
+          <span class="qs-val" id="buyback-sol">0</span>
+        </div>
+      </div>
+      <p class="quit-mint" title="$QUIT mint">
+        <span>Mint</span>
+        <a href="https://solscan.io/token/F7LundxxgSDX8BFqLr6Ab4TUFJyQq64Vq9zsqV3TNrQ6" target="_blank" rel="noopener" id="quit-mint-link">F7Lu…TNrQ6</a>
+      </p>
+      <div class="buyback-feed" id="buyback-feed"></div>
+    </div>
+  </aside>
+</main>
+
+<div class="breakthrough" id="breakthrough" hidden>
+  <div class="bt-card">
+    <h2>You broke through!</h2>
+    <p id="bt-reward">+0 diamonds</p>
+    <p class="muted">A fresh wall appears. Keep swinging.</p>
+    <button class="btn" id="bt-continue">Keep mining</button>
+  </div>
+</div>
+
+<!-- Purple gem / buyback overlay -->
+<div class="purple-overlay" id="purple-overlay" hidden>
+  <div class="po-card">
+    <div class="po-burst" aria-hidden="true"></div>
+    <h2>🟣 PURPLE GEM!</h2>
+    <p class="po-line">Dev wallet is buying <b>1 SOL</b> worth of <b>$QUIT</b>…</p>
+    <p class="po-quote" id="po-quote">~ — $QUIT incoming</p>
+    <p class="po-status" id="po-status">Triggering buyback…</p>
+    <button class="btn" id="po-close">Nice. Keep mining.</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
